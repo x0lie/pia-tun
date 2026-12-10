@@ -130,6 +130,11 @@ func (a *App) initialize(ctx context.Context) error {
 		return err
 	}
 
+	// Advise setting HOST_NETWORK=true if network_mode: host is set
+	if a.fw.HostNetwork() && !a.cfg.FW.HostNetwork {
+		log.Warning("Host network detected: killswitch will remain after shutdown\n    Set HOST_NETWORK=true to remove it on exit")
+	}
+
 	// Run Metrics Collector
 	a.metrics = metrics.New(a.cfg.Metrics, a.cfg.Version)
 	if a.cfg.Metrics.Enabled {
@@ -417,11 +422,16 @@ func (a *App) cleanup() {
 	a.api.Shutdown()
 	wg.Down(context.Background())
 
-	if a.exitedCleanly {
+	switch {
+	case !a.exitedCleanly:
+		log.Warning("Killswitch preserved due to error exit")
+	case a.cfg.FW.HostNetwork:
 		a.fw.Cleanup()
 		dns.Restore()
-	} else {
-		log.Warning("Killswitch preserved due to error exit")
+		log.Success("Killswitch removed")
+	default:
+		dns.Restore()
+		log.Success("Killswitch preserved")
 	}
-	log.Success("Cleanup complete")
+	log.Success("Shutdown complete")
 }

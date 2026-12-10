@@ -60,6 +60,7 @@ ENV PIA_USER="" \
     BOOTSTRAP_DNS="" \
     DNS="pia" \
     IPT_BACKEND="" \
+    HOST_NETWORK=false \
     PF_ENABLED=false \
     PS_CLIENT="" \
     PS_URL="" \

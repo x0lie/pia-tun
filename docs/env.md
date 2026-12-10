@@ -5,7 +5,7 @@
 ## VPN Settings
 
 | Variable        | Description                                                                                           | Default  |
-|-----------------|-------------------------------------------------------------------------------------------------------|----------|
+| --------------- | ----------------------------------------------------------------------------------------------------- | -------- |
 | `PIA_USER`      | PIA username (or use `/run/secrets/pia_user`)                                                         | Required |
 | `PIA_PASS`      | PIA password (or use `/run/secrets/pia_pass`)                                                         | Required |
 | `PIA_LOCATIONS` | Comma-separated locations (e.g., `ca_ontario,ca_toronto`). Tests latency and selects the best server. | `all`    |
@@ -18,11 +18,15 @@
 ## Network/Firewall
 
 | Variable         | Description                                                                                                                    | Default                         |
-|------------------|--------------------------------------------------------------------------------------------------------------------------------|---------------------------------|
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------- |
 | `LOCAL_NETWORKS` | CIDR ranges for tunnel bypass. Supports IPv4 and IPv6 (e.g., `192.168.1.0/24,fd00::/64`) or `all` or `none`                    | Auto                            |
 | `IPT_BACKEND`    | iptables backend: `nft` or `legacy`. Auto-detected if not set.                                                                 | Auto                            |
 | `DNS`            | Supports `pia`, `system`, DoT (e.g., `tls://one.one.one.one,dns.mullvad.net`), or Do53 (e.g., `1.1.1.1,8.8.8.8`). Round-robin. | `pia`                           |
 | `BOOTSTRAP_DNS`  | Supports Do53 only. Do not set IPs that overlap with `DNS`.                                                                    | `149.112.112.9, 149.112.112.11` |
+| `HOST_NETWORK`   | Set `true` when using `network_mode: host` to remove killswitch rules on shutdown.                                             | `false`                         |
+
+- Note that `network_mode: host` is not fully supported yet, particularly concerning DNS on the host.
+- Read more about the firewall [here](firewall.md).
 
 ### LOCAL_NETWORKS explained
 
@@ -46,7 +50,7 @@
 ## Port Forwarding & Syncing
 
 | Variable     | Description                                                                                                                                    | Default             |
-|--------------|------------------------------------------------------------------------------------------------------------------------------------------------|---------------------|
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
 | `PF_ENABLED` | Enable PIA port forwarding. Automatically enabled when `PS_CLIENT` or `PS_SCRIPT` is set.                                                      | `false`             |
 | `PS_CLIENT`  | Client type: `qbittorrent`, `transmission`, `deluge`. Use `PS_SCRIPT` if client not supported.                                                 | None                |
 | `PS_URL`     | `PS_CLIENT` API endpoint. Auto-set to http://localhost:{default-port} based on PS_CLIENT setting.                                              | Auto                |
@@ -62,7 +66,7 @@
 ## Proxy Settings
 
 | Variable             | Description                                                      | Default |
-|----------------------|------------------------------------------------------------------|---------|
+| -------------------- | ---------------------------------------------------------------- | ------- |
 | `SOCKS5_ENABLED`     | Enables SOCKS5 proxy                                             | `false` |
 | `SOCKS5_PORT`        | SOCKS5 listen port                                               | `1080`  |
 | `HTTP_PROXY_ENABLED` | Enables HTTP proxy                                               | `false` |
@@ -73,7 +77,7 @@
 ## Health Monitoring & Reconnects
 
 | Variable            | Description                                                        | Default |
-|---------------------|--------------------------------------------------------------------|---------|
+| ------------------- | ------------------------------------------------------------------ | ------- |
 | `HC_INTERVAL`       | Health check frequency (seconds)                                   | `10`    |
 | `HC_FAILURE_WINDOW` | Time in seconds to allow failing health checks before reconnecting | `30`    |
 
@@ -84,7 +88,7 @@
 ## Metrics & Observability
 
 | Variable          | Description                                                                  | Default |
-|-------------------|------------------------------------------------------------------------------|---------|
+| ----------------- | ---------------------------------------------------------------------------- | ------- |
 | `METRICS_ENABLED` | Serves /metrics and /metrics?format=json endpoints                           | `true`  |
 | `METRICS_PORT`    | Port on which /metrics, /metrics?format=json, /ready, and /health are served | `9090`  |
 | `INSTANCE_NAME`   | Prometheus label for users running more than one container                   | None    |
