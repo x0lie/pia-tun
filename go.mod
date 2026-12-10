@@ -1,6 +1,6 @@
 module github.com/x0lie/pia-tun
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/coreos/go-iptables v0.8.0
