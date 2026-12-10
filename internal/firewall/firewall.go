@@ -24,6 +24,9 @@ type Firewall struct {
 	mu         sync.Mutex
 	active     bool
 	activePort int
+
+	// hostNetwork is true when running in the host's network namespace
+	hostNetwork bool
 }
 
 // New creates a Firewall with auto-detected or manually specified iptables backend.
@@ -53,7 +56,15 @@ func New(backend string) (*Firewall, error) {
 		return nil, fmt.Errorf("init iptables IPv6 (%s): %w", ipt6Cmd, err)
 	}
 
-	return &Firewall{ipt4: ipt4, ipt6: ipt6, log: logger, ipt4Cmd: ipt4Cmd, ipt6Cmd: ipt6Cmd}, nil
+	hostNetwork := detectHostNetwork()
+	logger.Debug("Host network namespace detected: %t", hostNetwork)
+
+	return &Firewall{ipt4: ipt4, ipt6: ipt6, log: logger, ipt4Cmd: ipt4Cmd, ipt6Cmd: ipt6Cmd, hostNetwork: hostNetwork}, nil
+}
+
+// HostNetwork reports whether pia-tun shares the host's network namespace
+func (fw *Firewall) HostNetwork() bool {
+	return fw.hostNetwork
 }
 
 // Backend returns the detected backend name (e.g. "iptables-nft" or "iptables-legacy").

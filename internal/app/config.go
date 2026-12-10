@@ -50,8 +50,9 @@ type VPN struct {
 }
 
 type FW struct {
-	Backend string
-	LANs    string
+	Backend     string
+	LANs        string
+	HostNetwork bool
 }
 
 func LoadConfig() Config {
@@ -101,8 +102,9 @@ func loadVPNConfig() VPN {
 
 func loadFWConfig() FW {
 	return FW{
-		Backend: getEnv("IPT_BACKEND", ""),
-		LANs:    getEnv("LOCAL_NETWORKS", ""),
+		Backend:     getEnv("IPT_BACKEND", ""),
+		LANs:        getEnv("LOCAL_NETWORKS", ""),
+		HostNetwork: getEnvBool("HOST_NETWORK", false),
 	}
 }
 
@@ -271,6 +273,7 @@ func (a *App) logConfig() {
 	a.log.Debug("  MTU=%d", a.cfg.VPN.MTU)
 	a.log.Debug("  WG_BACKEND=%s", a.cfg.VPN.Backend)
 	a.log.Debug("  IPT_BACKEND=%s", a.cfg.FW.Backend)
+	a.log.Debug("  HOST_NETWORK=%v", a.cfg.FW.HostNetwork)
 	a.log.Debug("  PF_ENABLED=%v", a.cfg.PF.Enabled)
 	a.log.Debug("  PORT_FILE=%s", a.cfg.PF.PortFile)
 	a.log.Debug("  PS_CLIENT=%s", a.cfg.PS.Client)
