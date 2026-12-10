@@ -55,7 +55,7 @@ jobs:
             exit 0
           fi
           level=${{ inputs.fail-on-vulns && 'error' || 'warning' }}
-          echo "::${level} title=Trivy found ${count} fixable vulnerabilities::Release builds will fail until these are fixed. See the job summary or the code scanning page."
+          echo "::${level} title=Trivy found ${count} fixable vulnerabilities::PRs to main are blocked until these are fixed. See the job summary or the code scanning page."
           {
             echo "## ⚠️ Trivy found ${count} fixable vulnerabilities"
             echo

@@ -11,9 +11,8 @@ env:
 
 jobs:
   scan:
+    # Report-only: vulnerabilities are gated on the release PR to main
     uses: ./.github/workflows/scan.yml
-    with:
-      fail-on-vulns: true
     permissions:
       security-events: write
       actions: read

@@ -22,6 +22,9 @@ jobs:
 
   scan:
     uses: ./.github/workflows/scan.yml
+    with:
+      # Block release PRs (develop -> main); only warn on PRs to develop
+      fail-on-vulns: ${{ github.base_ref == 'main' }}
     permissions:
       security-events: write
       actions: read
