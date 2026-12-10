@@ -26,6 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build image for scanning
+        id: build
         run: docker build -t ${{ env.IMAGE_NAME }}:scan .
 
       - name: Run Trivy vulnerability scanner
@@ -44,8 +45,28 @@ jobs:
         with:
           sarif_file: 'trivy-results.sarif'
 
+      # Surface findings as a warning annotation + job summary
+      - name: Report findings
+        if: always() && steps.build.outcome == 'success' && hashFiles('trivy-results.sarif') != ''
+        run: |
+          count=$(jq '[.runs[].results[]] | length' trivy-results.sarif)
+          if [ "$count" -eq 0 ]; then
+            echo "✅ Trivy: no fixable CRITICAL/HIGH/MEDIUM vulnerabilities" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          level=${{ inputs.fail-on-vulns && 'error' || 'warning' }}
+          echo "::${level} title=Trivy found ${count} fixable vulnerabilities::Release builds will fail until these are fixed. See the job summary or the code scanning page."
+          {
+            echo "## ⚠️ Trivy found ${count} fixable vulnerabilities"
+            echo
+            echo "| Rule | Target | Details |"
+            echo "|---|---|---|"
+            jq -r '.runs[].results[] | "| \(.ruleId) | \(.locations[0].physicalLocation.artifactLocation.uri) | \(.message.text | split("\n") | map(select(startswith("Installed Version") or startswith("Fixed Version") or startswith("Package"))) | join("<br>")) |"' trivy-results.sarif
+          } >> "$GITHUB_STEP_SUMMARY"
+
       # Also show results in action log
       - name: Run Trivy (table output)
+        if: always() && steps.build.outcome == 'success'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: '${{ env.IMAGE_NAME }}:scan'
